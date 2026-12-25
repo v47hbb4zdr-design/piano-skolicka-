@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Piano školička" />
+  <meta name="theme-color" content="#f5f7fb" />
+  <title>Piano školička</title>
+  <!-- Dynamické ikony a manifest se vygenerují okamžitě při načtení stránky -->
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="faviconLink" rel="icon" type="image/png" href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+
+  <style>
+    /* =========================================================
+       ZÁKLADNÍ PROMĚNNÉ, BEZPEČNÉ OKRAJE iOS A KLIDNÝ DESIGN
+       ========================================================= */
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+
+      /* Barvy prstů (1 = palec až 5 = malíček) */
+      --f1: #ef4444;
+      --f2: #f97316;
+      --f3: #10b981;
+      --f4: #3b82f6;
+      --f5: #8b5cf6;
+
+      --radius: 18px;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.35;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .app {
+      max-width: 880px;
+      margin: 0 auto;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      padding-left: calc(12px + env(safe-area-inset-left));
+      padding-right: calc(12px + env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================================
+       JEMNÁ LIŠTA PRO PŘIDÁNÍ NA PLOCHU iPHONU (JEN MIMO STANDALONE)
+       ========================================================= */
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+    }
+
+    .install-banner.show {
+      display: flex;
+    }
+
+    .install-banner-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    .install-dismiss {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 1.1rem;
+      padding: 6px 8px;
+      cursor: pointer;
+      min-height: 36px;
+      min-width: 36px;
+      border-radius: 8px;
+    }
+
+    /* =========================================================
+       HLAVIČKA A OVLÁDACÍ PRVKY
+       ========================================================= */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select {
+      font-family: inherit;
+      font-size: 0.94rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn {
+      padding: 10px 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-mic-on {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    .btn-soft {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      color: var(--text);
+    }
+
+    /* Upozornění (bez alert) */
+    .notice {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--warning-soft);
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .notice.show { display: block; }
+    .notice.error {
+      background: var(--danger-soft);
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    /* Panel nastavení */
+    .settings-panel {
+      display: none;
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-panel.open { display: flex; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+
+    .setting-row label {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .setting-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+    }
+
+    .setting-row input[type="range"] {
+      width: 150px;
+      accent-color: var(--primary);
+    }
+
+    /* Výběr písničky */
+    .control-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--card);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .song-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      font-weight: 700;
+      background: #f8fafc;
+    }
+
+    /* Živá diagnostika mikrofonu */
+    .mic-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .mic-status-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .heard-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .heard-note {
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .meter-bar {
+      width: 82px;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      border-radius: 999px;
+      transition: width 0.05s linear;
+    }
+
+    /* =========================================================
+       PRŮBĚH PÍSNIČKY (HORIZONTÁLNÍ PÁS + PROGRESS BAR)
+       ========================================================= */
+    .progress-card {
+      background: var(--card);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .note-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      scrollbar-width: none;
+    }
+
+    .note-strip::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      min-width: 54px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      text-align: center;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip-note {
+      font-size: 1rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .chip-syl {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: block;
+      white-space: nowrap;
+    }
+
+    .chip.done {
+      background: var(--success-soft);
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .chip.done .chip-syl { color: #15803d; }
+
+    .chip.current {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: #1e3a8a;
+      transform: scale(1.06);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.18);
+    }
+
+    .chip.current .chip-syl {
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       HLAVNÍ KARTA AKTUÁLNÍHO TÓNU
+       ========================================================= */
+    .stage-card {
+      background: var(--card);
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .stage-card.flash-ok {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .stage-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .note-badge {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+      flex-shrink: 0;
+    }
+
+    .note-badge-letter {
+      font-size: 2.8rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .note-badge-oct {
+      font-size: 0.74rem;
+      opacity: 0.9;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .stage-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .syllable-text {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .finger-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fff;
+      width: fit-content;
+    }
+
+    .stage-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       INTERAKTIVNÍ KLAVIATURA C4–C5
+       ========================================================= */
+    .piano-card {
+      background: var(--card);
+      padding: 12px 10px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .piano-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .keyboard {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 180px;
+    }
+
+    .white-key {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 0 0 12px 12px;
+      margin: 0 1.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.1s ease, transform 0.08s ease, border-color 0.1s ease;
+    }
+
+    .white-key:active, .white-key.pressed {
+      background: #e2e8f0;
+      transform: translateY(2px);
+    }
+
+    /* Cílová klávesa */
+    .white-key.target {
+      background: #dbeafe;
+      border-color: var(--primary);
+      box-shadow: inset 0 -7px 0 var(--primary);
+    }
+
+    /* Právě slyšená klávesa z mikrofonu */
+    .white-key.heard {
+      background: #fef3c7;
+      border-color: var(--warning);
+    }
+
+    /* Správný zásah */
+    .white-key.hit {
+      background: var(--success-soft);
+      border-color: var(--success);
+      box-shadow: inset 0 -7px 0 var(--success);
+    }
+
+    .key-label {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .key-finger {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+
+    .black-key {
+      position: absolute;
+      top: 0;
+      width: 8.2%;
+      height: 57%;
+      background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+      border-radius: 0 0 8px 8px;
+      z-index: 3;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(15, 23, 42, 0.25);
+    }
+
+    .black-key:active { background: #475569; }
+    .bk-cs { left: 8.4%; }
+    .bk-ds { left: 20.9%; }
+    .bk-fs { left: 45.9%; }
+    .bk-gs { left: 58.4%; }
+    .bk-as { left: 70.9%; }
+
+    .hide-labels .key-label { visibility: hidden; }
+
+    /* =========================================================
+       MODÁLNÍ OKNA (OSLAVA + NÁVOD PŘIDAT NA PLOCHU)
+       ========================================================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal-box {
+      position: relative;
+      z-index: 62;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 24px 20px;
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+    }
+
+    .modal-box h2 {
+      margin: 0 0 10px;
+      font-size: 1.4rem;
+    }
+
+    .modal-box p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .install-steps {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.94rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stars {
+      font-size: 2.5rem;
+      letter-spacing: 6px;
+      margin-bottom: 6px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 61;
+    }
+
+    /* =========================================================
+       OPTIMALIZACE PRO MOBIL NA VÝŠKU I NA ŠÍŘKU (NOTOVÝ PULT)
+       ========================================================= */
+    @media (max-width: 600px) {
+      .control-bar { grid-template-columns: 1fr; }
+      .stage-card { justify-content: center; text-align: center; }
+      .stage-main { justify-content: center; }
+      .stage-info { align-items: center; }
+      .keyboard { height: 162px; }
+    }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      .app { gap: 7px; }
+      .header, .control-bar, .mic-strip, .progress-card, .stage-card, .piano-card {
+        padding: 8px 12px;
+      }
+      .note-badge { width: 68px; height: 68px; border-radius: 16px; }
+      .note-badge-letter { font-size: 2.1rem; }
+      .syllable-text { font-size: 1.35rem; }
+      .keyboard { height: 126px; }
+      .piano-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LIŠTA PRO PŘIDÁNÍ NA PLOCHU iPHONU (JEN V PROHLÍŽEČI) -->
+    <div id="installBanner" class="install-banner" role="region" aria-label="Přidat aplikaci na plochu">
+      <button id="openInstallModalBtn" class="install-banner-btn" type="button">📲 Přidat na plochu iPhonu</button>
+      <button id="dismissInstallBtn" class="install-dismiss" type="button" aria-label="Zavřít lištu">✕</button>
+    </div>
+
+    <!-- HLAVIČKA -->
+    <header class="header">
+      <div class="brand">
+        <img id="brandIconImg" class="brand-icon-img" alt="Ikona Piano školička" />
+        <div>
+          <h1>Piano školička</h1>
+          <p>Režim čekání • v klidu a bez spěchu</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="micBtn" class="btn btn-primary" type="button">🎙️ Zapnout mikrofon</button>
+        <button id="settingsBtn" class="btn btn-soft" type="button" aria-expanded="false">⚙️ Nastavení</button>
+      </div>
+    </header>
+
+    <!-- UPOZORNĚNÍ -->
+    <div id="noticeBox" class="notice" role="status"></div>
+
+    <!-- PANEL NASTAVENÍ -->
+    <section id="settingsPanel" class="settings-panel" aria-label="Nastavení">
+      <div class="setting-row">
+        <label for="sensitivitySlider">Citlivost mikrofonu (vyšší = citlivější):</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input id="sensitivitySlider" type="range" min="1" max="10" value="7" />
+          <span id="sensitivityVal" style="font-weight:800;min-width:22px;text-align:right;">7</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label>
+          <input id="anyOctaveToggle" type="checkbox" checked />
+          Uznat tón v jakékoli oktávě (snazší pro děti)
+        </label>
+      </div>
+      <div class="setting-row">
+        <label>
+          <input id="labelsToggle" type="checkbox" checked />
+          Zobrazit názvy kláves (C, D, E, F, G, A, H, C2)
+        </label>
+      </div>
+    </section>
+
+    <!-- VÝBĚR PÍSNIČKY -->
+    <section class="control-bar" aria-label="Výběr písničky">
+      <select id="songSelect" class="song-select" aria-label="Vyber písničku"></select>
+      <button id="restartBtn" class="btn btn-soft" type="button">↺ Od začátku</button>
+    </section>
+
+    <!-- ŽIVÁ DIAGNOSTIKA MIKROFONU -->
+    <section class="mic-strip" aria-label="Stav mikrofonu">
+      <div class="mic-status-group">
+        <div class="heard-pill">
+          <span>Slyším:</span>
+          <span id="heardNote" class="heard-note">Ticho</span>
+        </div>
+        <div class="meter-wrap">
+          <span>Hlasitost</span>
+          <div class="meter-bar">
+            <div id="meterFill" class="meter-fill"></div>
+          </div>
+        </div>
+      </div>
+      <div id="waitHint" style="font-size:0.84rem;color:var(--muted);font-weight:600;">
+        Čekám na správnou klávesu…
+      </div>
+    </section>
+
+    <!-- PRŮBĚH PÍSNIČKY -->
+    <section class="progress-card" aria-label="Průběh písničky">
+      <div class="progress-top">
+        <span id="songTitleLabel">Písnička</span>
+        <span id="progressText">0 / 0</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <div id="noteStrip" class="note-strip"></div>
+    </section>
+
+    <!-- HLAVNÍ KARTA AKTUÁLNÍHO TÓNU -->
+    <section id="stageCard" class="stage-card" aria-label="Aktuální tón">
+      <div class="stage-main">
+        <div id="noteBadge" class="note-badge">
+          <span id="currentNoteLetter" class="note-badge-letter">G</span>
+          <span id="currentNoteOct" class="note-badge-oct">G4</span>
+        </div>
+        <div class="stage-info">
+          <div id="currentSyllable" class="syllable-text">Ská-</div>
+          <div id="fingerPill" class="finger-pill" style="background: var(--f4);">
+            Prst 4 – prsteníček
+          </div>
+        </div>
+      </div>
+      <div class="stage-actions">
+        <button id="playHintBtn" class="btn btn-soft" type="button">🔊 Přehrát tón</button>
+        <button id="skipBtn" class="btn btn-soft" type="button">⏭️ Přeskočit</button>
+      </div>
+    </section>
+
+    <!-- INTERAKTIVNÍ KLAVIATURA C4–C5 -->
+    <section class="piano-card" aria-label="Klaviatura">
+      <div class="piano-hint">Hraj na pianu Yamaha (přes mikrofon), nebo klepni na klávesu na displeji</div>
+      <div id="keyboard" class="keyboard">
+        <div class="white-key" data-note="C4"><span class="key-label">C</span></div>
+        <div class="white-key" data-note="D4"><span class="key-label">D</span></div>
+        <div class="white-key" data-note="E4"><span class="key-label">E</span></div>
+        <div class="white-key" data-note="F4"><span class="key-label">F</span></div>
+        <div class="white-key" data-note="G4"><span class="key-label">G</span></div>
+        <div class="white-key" data-note="A4"><span class="key-label">A</span></div>
+        <div class="white-key" data-note="H4"><span class="key-label">H</span></div>
+        <div class="white-key" data-note="C5"><span class="key-label">C2</span></div>
+
+        <div class="black-key bk-cs" data-note="C#4" aria-label="Cis"></div>
+        <div class="black-key bk-ds" data-note="D#4" aria-label="Dis"></div>
+        <div class="black-key bk-fs" data-note="F#4" aria-label="Fis"></div>
+        <div class="black-key bk-gs" data-note="G#4" aria-label="Gis"></div>
+        <div class="black-key bk-as" data-note="A#4" aria-label="B"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODÁLNÍ OKNO: NÁVOD PŘIDAT NA PLOCHU -->
+  <div id="installModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-box">
+      <h2 id="installModalTitle">📲 Přidat na plochu iPhonu</h2>
+      <p>Aplikace pak bude mít vlastní ikonu a otevře se přes celou obrazovku.</p>
+      <div class="install-steps">
+        <div><strong>1.</strong> V Safari klepni na ikonu <strong>Sdílet</strong> (čtvereček se šipkou nahoru).</div>
+        <div><strong>2.</strong> Sjeď níž a vyber <strong>Přidat na plochu</strong>.</div>
+      </div>
+      <button id="closeInstallModalBtn" class="btn btn-primary" type="button" style="width:100%;">Rozumím</button>
+    </div>
+  </div>
+
+  <!-- MODÁLNÍ OKNO: OSLAVA PO DOHRÁNÍ -->
+  <canvas id="confettiCanvas"></canvas>
+  <div id="celebrationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="celebTitle">
+    <div class="modal-box">
+      <div class="stars" aria-hidden="true">⭐⭐⭐</div>
+      <h2 id="celebTitle" style="color:var(--success);">Skvělá práce!</h2>
+      <p id="celebText">Celá písnička je zahraná!</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button id="playAgainBtn" class="btn btn-primary" type="button">↺ Zahrát znovu</button>
+        <button id="nextSongBtn" class="btn btn-soft" type="button">🎵 Další písnička</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. GENERÁTOR VYSOKOROZLIŠOVACÍ PNG IKONY A PWA MANIFESTU
+       ========================================================= */
+    function generateAppIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Pozadí: sytý indigo-modrý přechod
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#312e81');
+      grad.addColorStop(0.55, '#1d4ed8');
+      grad.addColorStop(1, '#2563eb');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Jemná záře za notou
+      const glow = ctx.createRadialGradient(size * 0.5, size * 0.34, size * 0.04, size * 0.5, size * 0.34, size * 0.38);
+      glow.addColorStop(0, 'rgba(253, 224, 71, 0.35)');
+      glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, size, size);
+
+      // Bílé klávesy ve spodní části
+      const padX = size * 0.1;
+      const keyTop = size * 0.62;
+      const keyH = size * 0.28;
+      const totalW = size - padX * 2;
+      const whiteCount = 5;
+      const whiteW = totalW / whiteCount;
+
+      for (let i = 0; i < whiteCount; i++) {
+        const x = padX + i * whiteW;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = Math.max(2, size * 0.01);
+        ctx.beginPath();
+        ctx.roundRect(x + 1, keyTop, whiteW - 2, keyH, [0, 0, size * 0.04, size * 0.04]);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Černé klávesy
+      const blackW = whiteW * 0.58;
+      const blackH = keyH * 0.58;
+      [0, 1, 3].forEach((idx) => {
+        const bx = padX + (idx + 1) * whiteW - blackW / 2;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(bx, keyTop, blackW, blackH, [0, 0, size * 0.025, size * 0.025]);
+        ctx.fill();
+      });
+
+      // Veselá zlatá hudební nota nahoře
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#facc15';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Hlavička noty
+      ctx.save();
+      ctx.translate(size * 0.44, size * 0.44);
+      ctx.rotate(-0.32);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size * 0.105, size * 0.078, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Nožička a praporek noty
+      ctx.lineWidth = size * 0.055;
+      ctx.beginPath();
+      ctx.moveTo(size * 0.515, size * 0.415);
+      ctx.lineTo(size * 0.515, size * 0.16);
+      ctx.quadraticCurveTo(size * 0.68, size * 0.19, size * 0.66, size * 0.31);
+      ctx.stroke();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function setupPwaIconsAndManifest() {
+      const icon180 = generateAppIconDataUrl(180);
+      const icon512 = generateAppIconDataUrl(512);
+
+      document.getElementById('appleTouchIcon').href = icon180;
+      document.getElementById('faviconLink').href = icon180;
+      document.getElementById('brandIconImg').src = icon180;
+
+      const manifest = {
+        name: 'Piano školička',
+        short_name: 'Piano školička',
+        description: 'Pomalá výuka hry na elektronické piano Yamaha pro děti',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#f5f7fb',
+        theme_color: '#f5f7fb',
+        icons: [
+          { src: icon180, sizes: '180x180', type: 'image/png' },
+          { src: icon512, sizes: '512x512', type: 'image/png' }
+        ]
+      };
+
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      document.getElementById('manifestLink').href = URL.createObjectURL(blob);
+    }
+
+    /* =========================================================
+       2. DATA: ČESKÉ NOTY, PRSTOKLAD A 5 ČESKÝCH PÍSNIČEK
+       ========================================================= */
+    const CZECH_NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'B', 'H'];
+    const NOTE_TO_SEMITONE = {
+      'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5,
+      'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'B': 10, 'H': 11
+    };
+
+    const FINGER_INFO = {
+      1: { name: 'palec', color: '#ef4444' },
+      2: { name: 'ukazováček', color: '#f97316' },
+      3: { name: 'prostředníček', color: '#10b981' },
+      4: { name: 'prsteníček', color: '#3b82f6' },
+      5: { name: 'malíček', color: '#8b5cf6' }
+    };
+
+    const SONGS = [
+      {
+        id: 'skakal',
+        title: '1. Skákal pes (C–G)',
+        notes: [
+          { n: 'G4', f: 5, s: 'Ská-' }, { n: 'G4', f: 5, s: 'kal' }, { n: 'E4', f: 3, s: 'pes' },
+          { n: 'G4', f: 5, s: 'přes' }, { n: 'G4', f: 5, s: 'o-' }, { n: 'E4', f: 3, s: 'ves,' },
+          { n: 'G4', f: 5, s: 'přes' }, { n: 'G4', f: 5, s: 'ze-' }, { n: 'G4', f: 5, s: 'le-' }, { n: 'F4', f: 4, s: 'nou' },
+          { n: 'E4', f: 3, s: 'lou-' }, { n: 'D4', f: 2, s: 'ku,' },
+          { n: 'F4', f: 4, s: 'šel' }, { n: 'F4', f: 4, s: 'za' }, { n: 'D4', f: 2, s: 'ním' },
+          { n: 'F4', f: 4, s: 'my-' }, { n: 'F4', f: 4, s: 'sli-' }, { n: 'D4', f: 2, s: 'vec,' },
+          { n: 'F4', f: 4, s: 'pé-' }, { n: 'F4', f: 4, s: 'ro' }, { n: 'G4', f: 5, s: 'na' },
+          { n: 'F4', f: 4, s: 'klo-' }, { n: 'E4', f: 3, s: 'bou-' }, { n: 'C4', f: 1, s: 'ku.' }
+        ]
+      },
+      {
+        id: 'kocka',
+        title: '2. Kočka leze dírou (C–G)',
+        notes: [
+          { n: 'C4', f: 1, s: 'Koč-' }, { n: 'D4', f: 2, s: 'ka' }, { n: 'E4', f: 3, s: 'le-' },
+          { n: 'F4', f: 4, s: 'ze' }, { n: 'G4', f: 5, s: 'dí-' }, { n: 'G4', f: 5, s: 'rou,' },
+          { n: 'G4', f: 5, s: 'pes' }, { n: 'G4', f: 5, s: 'ok-' }, { n: 'E4', f: 3, s: 'nem,' },
+          { n: 'G4', f: 5, s: 'pes' }, { n: 'G4', f: 5, s: 'ok-' }, { n: 'E4', f: 3, s: 'nem,' },
+          { n: 'F4', f: 4, s: 'ne-' }, { n: 'F4', f: 4, s: 'bu-' }, { n: 'F4', f: 4, s: 'de-' }, { n: 'F4', f: 4, s: 'li' },
+          { n: 'E4', f: 3, s: 'pr-' }, { n: 'E4', f: 3, s: 'šet,' },
+          { n: 'D4', f: 2, s: 'ne-' }, { n: 'D4', f: 2, s: 'zmok-' }, { n: 'C4', f: 1, s: 'nem.' }
+        ]
+      },
+      {
+        id: 'pec',
+        title: '3. Pec nám spadla (C–G)',
+        notes: [
+          { n: 'G4', f: 5, s: 'Pec' }, { n: 'E4', f: 3, s: 'nám' }, { n: 'G4', f: 5, s: 'spad-' }, { n: 'E4', f: 3, s: 'la,' },
+          { n: 'G4', f: 5, s: 'pec' }, { n: 'G4', f: 5, s: 'nám' }, { n: 'F4', f: 4, s: 'spad-' }, { n: 'F4', f: 4, s: 'la,' },
+          { n: 'D4', f: 2, s: 'kdo-' }, { n: 'E4', f: 3, s: 'pak' }, { n: 'F4', f: 4, s: 'nám' }, { n: 'F4', f: 4, s: 'ji' },
+          { n: 'E4', f: 3, s: 'o-' }, { n: 'F4', f: 4, s: 'pra-' }, { n: 'G4', f: 5, s: 'ví?' },
+          { n: 'G4', f: 5, s: 'Sta-' }, { n: 'E4', f: 3, s: 'rý' }, { n: 'G4', f: 5, s: 'pe-' }, { n: 'E4', f: 3, s: 'kař' },
+          { n: 'G4', f: 5, s: 'ne-' }, { n: 'G4', f: 5, s: 'ní' }, { n: 'F4', f: 4, s: 'do-' }, { n: 'F4', f: 4, s: 'ma' },
+          { n: 'D4', f: 2, s: 'a' }, { n: 'F4', f: 4, s: 'mla-' }, { n: 'E4', f: 3, s: 'dý' }, { n: 'D4', f: 2, s: 'to' },
+          { n: 'C4', f: 1, s: 'ne-' }, { n: 'C4', f: 1, s: 'u-' }, { n: 'C4', f: 1, s: 'mí.' }
+        ]
+      },
+      {
+        id: 'prsi',
+        title: '4. Prší, prší (C–A)',
+        notes: [
+          { n: 'G4', f: 4, s: 'Pr-' }, { n: 'G4', f: 4, s: 'ší,' }, { n: 'A4', f: 5, s: 'pr-' }, { n: 'G4', f: 4, s: 'ší,' },
+          { n: 'G4', f: 4, s: 'jen' }, { n: 'G4', f: 4, s: 'se' }, { n: 'A4', f: 5, s: 'le-' }, { n: 'G4', f: 4, s: 'je,' },
+          { n: 'F4', f: 3, s: 'kam' }, { n: 'F4', f: 3, s: 'ko-' }, { n: 'E4', f: 2, s: 'níč-' }, { n: 'E4', f: 2, s: 'ky' },
+          { n: 'D4', f: 1, s: 'po-' }, { n: 'D4', f: 1, s: 'je-' }, { n: 'C4', f: 1, s: 'de-' }, { n: 'C4', f: 1, s: 'me?' },
+          { n: 'G4', f: 4, s: 'Po-' }, { n: 'G4', f: 4, s: 'je-' }, { n: 'A4', f: 5, s: 'de-' }, { n: 'G4', f: 4, s: 'me' },
+          { n: 'G4', f: 4, s: 'na' }, { n: 'G4', f: 4, s: 'lu-' }, { n: 'A4', f: 5, s: 'ka,' },
+          { n: 'F4', f: 3, s: 'až' }, { n: 'F4', f: 3, s: 'ku-' }, { n: 'E4', f: 2, s: 'kač-' }, { n: 'E4', f: 2, s: 'ka' },
+          { n: 'D4', f: 1, s: 'za-' }, { n: 'D4', f: 1, s: 'ku-' }, { n: 'C4', f: 1, s: 'ká.' }
+        ]
+      },
+      {
+        id: 'ovcaci',
+        title: '5. Ovčáci, čtveráci (C–G)',
+        notes: [
+          { n: 'C4', f: 1, s: 'Ov-' }, { n: 'E4', f: 3, s: 'čá-' }, { n: 'G4', f: 5, s: 'ci,' },
+          { n: 'C4', f: 1, s: 'čtve-' }, { n: 'E4', f: 3, s: 'rá-' }, { n: 'G4', f: 5, s: 'ci,' },
+          { n: 'E4', f: 3, s: 'vy' }, { n: 'E4', f: 3, s: 'jste' }, { n: 'D4', f: 2, s: 'na-' },
+          { n: 'E4', f: 3, s: 'ši' }, { n: 'F4', f: 4, s: 'vi-' }, { n: 'D4', f: 2, s: 'nič-' }, { n: 'D4', f: 2, s: 'ku' },
+          { n: 'E4', f: 3, s: 'i' }, { n: 'E4', f: 3, s: 's ko-' }, { n: 'D4', f: 2, s: 'za-' },
+          { n: 'E4', f: 3, s: 'ma' }, { n: 'F4', f: 4, s: 'vy-' }, { n: 'D4', f: 2, s: 'pás-' }, { n: 'D4', f: 2, s: 'li,' },
+          { n: 'E4', f: 3, s: 'vy-' }, { n: 'D4', f: 2, s: 'pás-' }, { n: 'C4', f: 1, s: 'li,' },
+          { n: 'E4', f: 3, s: 'vy-' }, { n: 'D4', f: 2, s: 'pás-' }, { n: 'C4', f: 1, s: 'li.' }
+        ]
+      }
+    ];
+
+    /* =========================================================
+       3. STAV APLIKACE A DOM REFERENCE
+       ========================================================= */
+    const state = {
+      songIndex: 0,
+      noteIndex: 0,
+      anyOctave: true,
+      showLabels: true,
+      rmsThreshold: 0.0055, // výchozí pro citlivost 7
+      micActive: false,
+      audioCtx: null,
+      analyser: null,
+      micSource: null,
+      filterNode: null,
+      silentGain: null,
+      micStream: null,
+      audioBuffer: null,
+      rafId: null,
+      // Stabilní detekce (~100-140 ms) a cooldown proti přeskočení
+      matchStartTime: 0,
+      lastAcceptedTime: 0,
+      lastAcceptedLetter: null,
+      waitingForRelease: false,
+      prevRms: 0
+    };
+
+    const el = {
+      installBanner: document.getElementById('installBanner'),
+      openInstallModalBtn: document.getElementById('openInstallModalBtn'),
+      dismissInstallBtn: document.getElementById('dismissInstallBtn'),
+      installModal: document.getElementById('installModal'),
+      closeInstallModalBtn: document.getElementById('closeInstallModalBtn'),
+      micBtn: document.getElementById('micBtn'),
+      settingsBtn: document.getElementById('settingsBtn'),
+      settingsPanel: document.getElementById('settingsPanel'),
+      sensitivitySlider: document.getElementById('sensitivitySlider'),
+      sensitivityVal: document.getElementById('sensitivityVal'),
+      anyOctaveToggle: document.getElementById('anyOctaveToggle'),
+      labelsToggle: document.getElementById('labelsToggle'),
+      songSelect: document.getElementById('songSelect'),
+      restartBtn: document.getElementById('restartBtn'),
+      noticeBox: document.getElementById('noticeBox'),
+      heardNote: document.getElementById('heardNote'),
+      meterFill: document.getElementById('meterFill'),
+      waitHint: document.getElementById('waitHint'),
+      songTitleLabel: document.getElementById('songTitleLabel'),
+      progressText: document.getElementById('progressText'),
+      progressFill: document.getElementById('progressFill'),
+      noteStrip: document.getElementById('noteStrip'),
+      stageCard: document.getElementById('stageCard'),
+      noteBadge: document.getElementById('noteBadge'),
+      currentNoteLetter: document.getElementById('currentNoteLetter'),
+      currentNoteOct: document.getElementById('currentNoteOct'),
+      currentSyllable: document.getElementById('currentSyllable'),
+      fingerPill: document.getElementById('fingerPill'),
+      playHintBtn: document.getElementById('playHintBtn'),
+      skipBtn: document.getElementById('skipBtn'),
+      keyboard: document.getElementById('keyboard'),
+      celebrationModal: document.getElementById('celebrationModal'),
+      celebText: document.getElementById('celebText'),
+      playAgainBtn: document.getElementById('playAgainBtn'),
+      nextSongBtn: document.getElementById('nextSongBtn'),
+      confettiCanvas: document.getElementById('confettiCanvas')
+    };
+
+    /* =========================================================
+       4. POMOCNÉ FUNKCE PRO NOTY A KLAVÍRNÍ SYNTEZÁTOR
+       ========================================================= */
+    function parseNoteName(noteStr) {
+      const m = noteStr.match(/^([A-H]#?)(\d)$/);
+      return m ? { letter: m[1], octave: parseInt(m[2], 10) } : { letter: 'C', octave: 4 };
+    }
+
+    function noteToFreq(noteStr) {
+      const { letter, octave } = parseNoteName(noteStr);
+      const midi = (octave + 1) * 12 + NOTE_TO_SEMITONE[letter];
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function freqToCzechNote(freq) {
+      const midiFloat = 69 + 12 * Math.log2(freq / 440);
+      const midi = Math.round(midiFloat);
+      const semitone = ((midi % 12) + 12) % 12;
+      const octave = Math.floor(midi / 12) - 1;
+      const letter = CZECH_NOTES[semitone];
+      return { letter, octave, full: letter + octave, midi };
+    }
+
+    function showNotice(msg, isError = false) {
+      el.noticeBox.textContent = msg;
+      el.noticeBox.className = 'notice show' + (isError ? ' error' : '');
+    }
+
+    function hideNotice() {
+      el.noticeBox.className = 'notice';
+    }
+
+    function ensureAudioContext() {
+      if (!state.audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioContextClass();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    }
+
+    function playPianoTone(noteStr, duration = 0.6) {
+      try {
+        const ctx = ensureAudioContext();
+        const freq = noteToFreq(noteStr);
+        const now = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const osc2Gain = ctx.createGain();
+
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        osc2Gain.gain.setValueAtTime(0.16, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.3, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc1.connect(gain);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + duration + 0.02);
+        osc2.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    /* =========================================================
+       5. YIN DETEKCE VÝŠKY TÓNU (PRO KLAVÍR A iOS SAFARI)
+       ========================================================= */
+    function detectPitchYIN(buffer, sampleRate) {
+      const n = buffer.length;
+      const halfN = Math.floor(n / 2);
+
+      let sumSq = 0;
+      for (let i = 0; i < n; i++) {
+        sumSq += buffer[i] * buffer[i];
+      }
+      const rms = Math.sqrt(sumSq / n);
+      if (rms < state.rmsThreshold) {
+        return { freq: -1, rms };
+      }
+
+      // Rozsah cca C3 (130 Hz) až C6 (1050 Hz) pro spolehlivou toleranci oktáv
+      const minLag = Math.max(2, Math.floor(sampleRate / 1100));
+      const maxLag = Math.min(halfN - 1, Math.floor(sampleRate / 110));
+
+      const yin = new Float32Array(maxLag + 1);
+      for (let tau = 1; tau <= maxLag; tau++) {
+        let sum = 0;
+        for (let i = 0; i < halfN; i++) {
+          const d = buffer[i] - buffer[i + tau];
+          sum += d * d;
+        }
+        yin[tau] = sum;
+      }
+
+      yin[0] = 1;
+      let runningSum = 0;
+      for (let tau = 1; tau <= maxLag; tau++) {
+        runningSum += yin[tau];
+        yin[tau] = runningSum > 0 ? (yin[tau] * tau) / runningSum : 1;
+      }
+
+      const threshold = 0.22;
+      let bestTau = -1;
+      for (let tau = minLag; tau <= maxLag; tau++) {
+        if (yin[tau] < threshold) {
+          while (tau + 1 <= maxLag && yin[tau + 1] < yin[tau]) {
+            tau++;
+          }
+          bestTau = tau;
+          break;
+        }
+      }
+
+      if (bestTau === -1) {
+        let minVal = 0.34;
+        for (let tau = minLag; tau <= maxLag; tau++) {
+          if (yin[tau] < minVal) {
+            minVal = yin[tau];
+            bestTau = tau;
+          }
+        }
+      }
+
+      if (bestTau === -1) return { freq: -1, rms };
+
+      let betterTau = bestTau;
+      if (bestTau > 1 && bestTau < maxLag) {
+        const s0 = yin[bestTau - 1];
+        const s1 = yin[bestTau];
+        const s2 = yin[bestTau + 1];
+        const denom = 2 * (2 * s1 - s2 - s0);
+        if (Math.abs(denom) > 1e-6) {
+          betterTau = bestTau + (s2 - s0) / denom;
+        }
+      }
+
+      return { freq: sampleRate / betterTau, rms };
+    }
+
+    /* =========================================================
+       6. MIKROFON (ROBUSTNÍ PRO iOS SAFARI)
+       ========================================================= */
+    async function toggleMicrophone() {
+      if (state.micActive) {
+        stopMicrophone();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showNotice('Prohlížeč nepodporuje mikrofon. Otevři stránku v Safari přes HTTPS nebo hraj na klávesách na displeji.', true);
+        return;
+      }
+
+      try {
+        hideNotice();
+        // 1. Vytvořit/probudit AudioContext přímo uvnitř kliknutí (nutné pro iOS Safari)
+        const ctx = ensureAudioContext();
+
+        // 2. Získat čistý zvuk bez úprav řeči, s fallbackem
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+        } catch (err) {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+
+        // 3. Znovu probudit AudioContext po vyřešení getUserMedia
+        if (ctx.state === 'suspended') {
+          await ctx.resume();
+        }
+
+        // 4. Graf: MediaStreamSource -> Lowpass 1200 Hz -> Analyser (2048) -> Gain(0) -> destination
+        const source = ctx.createMediaStreamSource(stream);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 1200;
+
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0;
+
+        const silentGain = ctx.createGain();
+        silentGain.gain.value = 0;
+
+        source.connect(filter);
+        filter.connect(analyser);
+        analyser.connect(silentGain);
+        silentGain.connect(ctx.destination);
+
+        state.micStream = stream;
+        state.micSource = source;
+        state.filterNode = filter;
+        state.analyser = analyser;
+        state.silentGain = silentGain;
+        state.audioBuffer = new Float32Array(analyser.fftSize);
+        state.micActive = true;
+
+        el.micBtn.textContent = '⏹️ Vypnout mikrofon';
+        el.micBtn.classList.remove('btn-primary');
+        el.micBtn.classList.add('btn-mic-on');
+        el.waitHint.textContent = 'Poslouchám piano… zahraj zvýrazněnou klávesu';
+
+        listenLoop();
+      } catch (err) {
+        showNotice('Mikrofon se nepodařilo zapnout (' + (err.name || 'chyba') + '). Zkontroluj oprávnění v Safari a HTTPS.', true);
+      }
+    }
+
+    function stopMicrophone() {
+      state.micActive = false;
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      [state.micSource, state.filterNode, state.analyser, state.silentGain].forEach(node => {
+        if (node) { try { node.disconnect(); } catch (e) {} }
+      });
+      if (state.micStream) {
+        state.micStream.getTracks().forEach(t => t.stop());
+      }
+      state.micSource = state.filterNode = state.analyser = state.silentGain = state.micStream = null;
+      el.micBtn.textContent = '🎙️ Zapnout mikrofon';
+      el.micBtn.classList.remove('btn-mic-on');
+      el.micBtn.classList.add('btn-primary');
+      el.heardNote.textContent = 'Ticho';
+      el.meterFill.style.width = '0%';
+      el.waitHint.textContent = 'Čekám na správnou klávesu…';
+      clearHeardKeyHighlight();
+    }
+
+    function clearHeardKeyHighlight() {
+      el.keyboard.querySelectorAll('.white-key.heard').forEach(k => k.classList.remove('heard'));
+    }
+
+    function listenLoop() {
+      if (!state.micActive || !state.analyser) return;
+
+      state.analyser.getFloatTimeDomainData(state.audioBuffer);
+      const { freq, rms } = detectPitchYIN(state.audioBuffer, state.audioCtx.sampleRate);
+
+      const meterPct = Math.min(100, Math.round(Math.sqrt(rms) * 260));
+      el.meterFill.style.width = meterPct + '%';
+
+      const now = performance.now();
+
+      if (rms < state.rmsThreshold * 0.75) {
+        state.waitingForRelease = false;
+        state.matchStartTime = 0;
+        el.heardNote.textContent = 'Ticho';
+        clearHeardKeyHighlight();
+      } else if (freq > 0) {
+        const detected = freqToCzechNote(freq);
+        const displayLabel = state.anyOctave ? detected.letter : detected.full;
+        el.heardNote.textContent = `${displayLabel} (${Math.round(freq)} Hz)`;
+
+        // Zvýraznit slyšenou klávesu na klaviatuře
+        clearHeardKeyHighlight();
+        const heardKey = el.keyboard.querySelector(`[data-note="${detected.letter}4"]`) ||
+                         el.keyboard.querySelector(`[data-note="${detected.full}"]`);
+        if (heardKey) heardKey.classList.add('heard');
+
+        // Detekce nového úhozu stejného tónu
+        const isNewAttack = rms > state.prevRms * 1.35 && rms > state.rmsThreshold * 1.25;
+        if (isNewAttack && (now - state.lastAcceptedTime) > 260) {
+          state.waitingForRelease = false;
+        }
+
+        checkDetectedNote(detected, now);
+      } else {
+        state.matchStartTime = 0;
+      }
+
+      state.prevRms = rms;
+      state.rafId = requestAnimationFrame(listenLoop);
+    }
+
+    function checkDetectedNote(detected, now) {
+      const song = SONGS[state.songIndex];
+      if (!song || state.noteIndex >= song.notes.length) return;
+
+      const target = song.notes[state.noteIndex];
+      const targetParsed = parseNoteName(target.n);
+      const isMatch = state.anyOctave
+        ? detected.letter === targetParsed.letter
+        : detected.full === target.n;
+
+      if (!isMatch) {
+        state.matchStartTime = 0;
+        return;
+      }
+
+      // Cooldown a ochrana proti přeskočení dvou stejných not jedním držením
+      const elapsedSinceAccept = now - state.lastAcceptedTime;
+      const isSameAsLast = state.lastAcceptedLetter === targetParsed.letter;
+      if (isSameAsLast && state.waitingForRelease && elapsedSinceAccept < 700) {
+        return;
+      }
+
+      // Krátká stabilita (~115 ms) před posunem na další notu
+      if (state.matchStartTime === 0) {
+        state.matchStartTime = now;
+      } else if (now - state.matchStartTime >= 115) {
+        state.matchStartTime = 0;
+        state.lastAcceptedTime = now;
+        state.lastAcceptedLetter = targetParsed.letter;
+        state.waitingForRelease = true;
+        acceptCurrentNote();
+      }
+    }
+
+    /* =========================================================
+       7. LOGIKA VÝUKY A VYKRESLENÍ UI
+       ========================================================= */
+    function acceptCurrentNote() {
+      const song = SONGS[state.songIndex];
+      const current = song.notes[state.noteIndex];
+
+      el.stageCard.classList.add('flash-ok');
+      const keyEl = el.keyboard.querySelector(`[data-note="${current.n}"]`);
+      if (keyEl) keyEl.classList.add('hit');
+
+      setTimeout(() => {
+        el.stageCard.classList.remove('flash-ok');
+        if (keyEl) keyEl.classList.remove('hit');
+      }, 240);
+
+      state.noteIndex++;
+      renderAll();
+
+      if (state.noteIndex >= song.notes.length) {
+        showCelebration();
+      }
+    }
+
+    function renderAll() {
+      const song = SONGS[state.songIndex];
+      const total = song.notes.length;
+      const idx = Math.min(state.noteIndex, total - 1);
+      const doneCount = Math.min(state.noteIndex, total);
+
+      el.songTitleLabel.textContent = song.title;
+      el.progressText.textContent = `${doneCount} / ${total}`;
+      el.progressFill.style.width = `${Math.round((doneCount / total) * 100)}%`;
+
+      // Horizontální pás not
+      el.noteStrip.innerHTML = '';
+      song.notes.forEach((item, i) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip' + (i < state.noteIndex ? ' done' : i === state.noteIndex ? ' current' : '');
+        const parsed = parseNoteName(item.n);
+        chip.innerHTML = `<span class="chip-note">${parsed.letter}</span><span class="chip-syl">${item.s}</span>`;
+        el.noteStrip.appendChild(chip);
+
+        if (i === state.noteIndex) {
+          setTimeout(() => chip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 20);
+        }
+      });
+
+      // Hlavní karta aktuálního tónu
+      const current = song.notes[idx];
+      const parsed = parseNoteName(current.n);
+      const finger = FINGER_INFO[current.f] || FINGER_INFO[1];
+
+      el.currentNoteLetter.textContent = parsed.letter;
+      el.currentNoteOct.textContent = current.n;
+      el.noteBadge.style.background = finger.color;
+      el.currentSyllable.textContent = current.s;
+      el.fingerPill.textContent = `Prst ${current.f} – ${finger.name}`;
+      el.fingerPill.style.background = finger.color;
+
+      // Klaviatura
+      el.keyboard.classList.toggle('hide-labels', !state.showLabels);
+      el.keyboard.querySelectorAll('.white-key').forEach(k => {
+        k.classList.remove('target');
+        const oldBadge = k.querySelector('.key-finger');
+        if (oldBadge) oldBadge.remove();
+
+        if (k.dataset.note === current.n && state.noteIndex < total) {
+          k.classList.add('target');
+          const badge = document.createElement('span');
+          badge.className = 'key-finger';
+          badge.style.background = finger.color;
+          badge.textContent = current.f;
+          k.insertBefore(badge, k.firstChild);
+        }
+      });
+    }
+
+    function resetSong() {
+      state.noteIndex = 0;
+      state.lastAcceptedLetter = null;
+      state.waitingForRelease = false;
+      state.matchStartTime = 0;
+      el.celebrationModal.classList.remove('show');
+      stopConfetti();
+      renderAll();
+    }
+
+    /* =========================================================
+       8. OSLAVA A KONFETY
+       ========================================================= */
+    let confettiParticles = [];
+    let confettiRaf = null;
+
+    function showCelebration() {
+      const song = SONGS[state.songIndex];
+      el.celebText.textContent = `Písnička „${song.title.replace(/^\d+\.\s*/, '')}“ je celá zahraná!`;
+      el.celebrationModal.classList.add('show');
+      startConfetti();
+    }
+
+    function startConfetti() {
+      const canvas = el.confettiCanvas;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#ef4444', '#f97316', '#10b981', '#3b82f6', '#8b5cf6', '#eab308'];
+      confettiParticles = Array.from({ length: 60 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.5,
+        size: 6 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 2.4,
+        vy: 2 + Math.random() * 3,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 6,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > canvas.height + 20) {
+            p.y = -15;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        confettiRaf = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiRaf) {
+        cancelAnimationFrame(confettiRaf);
+        confettiRaf = null;
+      }
+      const ctx = el.confettiCanvas.getContext('2d');
+      ctx.clearRect(0, 0, el.confettiCanvas.width, el.confettiCanvas.height);
+    }
+
+    /* =========================================================
+       9. INICIALIZACE A UDÁLOSTI
+       ========================================================= */
+    function init() {
+      setupPwaIconsAndManifest();
+
+      // Zobrazit nenápadnou lištu pro přidání na plochu, jen pokud neběží jako standalone appka
+      const isStandalone = window.navigator.standalone === true ||
+                           window.matchMedia('(display-mode: standalone)').matches;
+      if (!isStandalone) {
+        el.installBanner.classList.add('show');
+      }
+
+      el.openInstallModalBtn.addEventListener('click', () => el.installModal.classList.add('show'));
+      el.closeInstallModalBtn.addEventListener('click', () => el.installModal.classList.remove('show'));
+      el.dismissInstallBtn.addEventListener('click', () => el.installBanner.classList.remove('show'));
+      el.installModal.addEventListener('click', (e) => {
+        if (e.target === el.installModal) el.installModal.classList.remove('show');
+      });
+
+      // Písničky
+      SONGS.forEach((song, index) => {
+        const opt = document.createElement('option');
+        opt.value = index;
+        opt.textContent = song.title;
+        el.songSelect.appendChild(opt);
+      });
+
+      el.songSelect.addEventListener('change', (e) => {
+        state.songIndex = parseInt(e.target.value, 10);
+        resetSong();
+      });
+
+      el.micBtn.addEventListener('click', toggleMicrophone);
+
+      el.settingsBtn.addEventListener('click', () => {
+        const isOpen = el.settingsPanel.classList.toggle('open');
+        el.settingsBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      el.sensitivitySlider.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        el.sensitivityVal.textContent = val;
+        // 10 = nejcitlivější (0.0015), 1 = nejméně citlivý (0.025)
+        state.rmsThreshold = 0.0015 + (10 - val) * 0.0026;
+      });
+
+      el.anyOctaveToggle.addEventListener('change', (e) => {
+        state.anyOctave = e.target.checked;
+      });
+
+      el.labelsToggle.addEventListener('change', (e) => {
+        state.showLabels = e.target.checked;
+        renderAll();
+      });
+
+      el.restartBtn.addEventListener('click', resetSong);
+
+      el.playHintBtn.addEventListener('click', () => {
+        const song = SONGS[state.songIndex];
+        const current = song.notes[Math.min(state.noteIndex, song.notes.length - 1)];
+        playPianoTone(current.n, 0.7);
+      });
+
+      el.skipBtn.addEventListener('click', () => {
+        const song = SONGS[state.songIndex];
+        if (state.noteIndex < song.notes.length) {
+          acceptCurrentNote();
+        }
+      });
+
+      el.playAgainBtn.addEventListener('click', resetSong);
+      el.nextSongBtn.addEventListener('click', () => {
+        state.songIndex = (state.songIndex + 1) % SONGS.length;
+        el.songSelect.value = state.songIndex;
+        resetSong();
+      });
+
+      // Kliknutí na klávesu na displeji
+      el.keyboard.addEventListener('click', (e) => {
+        const key = e.target.closest('[data-note]');
+        if (!key) return;
+        const note = key.dataset.note;
+        playPianoTone(note, 0.55);
+
+        const song = SONGS[state.songIndex];
+        if (state.noteIndex < song.notes.length) {
+          const target = song.notes[state.noteIndex];
+          const targetLetter = parseNoteName(target.n).letter;
+          const clickedLetter = parseNoteName(note).letter;
+          const match = state.anyOctave ? clickedLetter === targetLetter : note === target.n;
+          if (match) acceptCurrentNote();
+        }
+      });
+
+      renderAll();
+    }
+
+    window.addEventListener('resize', () => {
+      if (confettiRaf) {
+        el.confettiCanvas.width = window.innerWidth;
+        el.confettiCanvas.height = window.innerHeight;
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
